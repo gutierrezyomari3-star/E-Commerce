@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXE STORE — Moda para Todos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- MODAL LOGIN -->
+<div id="loginModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeLogin()">✕</button>
+    <div class="modal-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Iniciar Sesión</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+    <div id="loginForm">
+      <h2 class="modal-title">Bienvenido de nuevo</h2>
+      <input type="email" id="loginEmail" placeholder="Correo electrónico" class="input-field">
+      <input type="password" id="loginPass" placeholder="Contraseña" class="input-field">
+      <button class="btn-primary full" onclick="handleLogin()">Entrar</button>
+      <p class="modal-hint">¿No tienes cuenta? <span onclick="switchTab('register')">Regístrate aquí</span></p>
+    </div>
+    <div id="registerForm" class="hidden">
+      <h2 class="modal-title">Crear cuenta</h2>
+      <input type="text" id="regName" placeholder="Nombre completo" class="input-field">
+      <input type="email" id="regEmail" placeholder="Correo electrónico" class="input-field">
+      <input type="password" id="regPass" placeholder="Contraseña" class="input-field">
+      <button class="btn-primary full" onclick="handleRegister()">Crear cuenta</button>
+      <p class="modal-hint">¿Ya tienes cuenta? <span onclick="switchTab('login')">Inicia sesión</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- CARRITO LATERAL -->
+<div id="cartDrawer" class="cart-drawer hidden">
+  <div class="cart-header">
+    <h3>Mi Carrito</h3>
+    <button onclick="toggleCart()">✕</button>
+  </div>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total:</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+    <button class="btn-primary full" onclick="checkout()">Proceder al Pago</button>
+    <button class="btn-secondary full" onclick="clearCart()">Vaciar Carrito</button>
+  </div>
+</div>
+<div id="cartOverlay" class="cart-overlay hidden" onclick="toggleCart()"></div>
+
+<!-- NOTIFICACION TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <p>🚚 Envío gratis en compras mayores a $50 | 30 días de devolución</p>
+  </div>
+  <nav class="navbar">
+    <a href="#" class="logo" onclick="showSection('home')">
+      <span class="logo-l">LUXE</span><span class="logo-r">STORE</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showSection('home')">Inicio</a></li>
+      <li class="dropdown">
+        <a href="#">Hombre ▾</a>
+        <div class="dropdown-menu">
+          <a href="#" onclick="filterCategory('hombre','camisas')">Camisas</a>
+          <a href="#" onclick="filterCategory('hombre','pantalones')">Pantalones</a>
+          <a href="#" onclick="filterCategory('hombre','zapatos')">Zapatos</a>
+          <a href="#" onclick="filterCategory('hombre','accesorios')">Accesorios</a>
+          <a href="#" onclick="filterCategory('hombre','')">Ver Todo</a>
+        </div>
+      </li>
+      <li class="dropdown">
+        <a href="#">Mujer ▾</a>
+        <div class="dropdown-menu">
+          <a href="#" onclick="filterCategory('mujer','vestidos')">Vestidos</a>
+          <a href="#" onclick="filterCategory('mujer','blusas')">Blusas</a>
+          <a href="#" onclick="filterCategory('mujer','zapatos')">Zapatos</a>
+          <a href="#" onclick="filterCategory('mujer','bolsos')">Bolsos</a>
+          <a href="#" onclick="filterCategory('mujer','')">Ver Todo</a>
+        </div>
+      </li>
+      <li class="dropdown">
+        <a href="#">Niños ▾</a>
+        <div class="dropdown-menu">
+          <a href="#" onclick="filterCategory('ninos','ropa')">Ropa</a>
+          <a href="#" onclick="filterCategory('ninos','zapatos')">Zapatos</a>
+          <a href="#" onclick="filterCategory('ninos','juguetes')">Juguetes</a>
+          <a href="#" onclick="filterCategory('ninos','')">Ver Todo</a>
+        </div>
+      </li>
+      <li><a href="#" onclick="showSection('catalog'); filterAll()">Catálogo</a></li>
+      <li><a href="#" onclick="showSection('offers')">Ofertas</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar productos..." oninput="searchProducts()">
+        <button>🔍</button>
+      </div>
+      <button class="icon-btn" onclick="toggleLogin()" id="loginBtn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="userLabel">Entrar</span>
+      </button>
+      <button class="icon-btn cart-icon-btn" onclick="toggleCart()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- SECCIÓN INICIO -->
+<section id="homeSection">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-slides">
+      <div class="hero-slide active" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
+        <div class="hero-content">
+          <span class="hero-tag">Nueva Colección 2025</span>
+          <h1>Moda que<br><em>define</em> tu estilo</h1>
+          <p>Descubre las últimas tendencias para hombre, mujer y niños</p>
+          <div class="hero-btns">
+            <button class="btn-primary" onclick="showSection('catalog'); filterAll()">Explorar Colección</button>
+            <button class="btn-outline" onclick="filterCategory('mujer','')">Ver Mujer</button>
+          </div>
+        </div>
+        <div class="hero-img">
+          <div class="hero-shape">
+            <div class="mannequin">👗</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-indicators">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <!-- CATEGORÍAS RÁPIDAS -->
+  <div class="quick-cats">
+    <div class="container">
+      <div class="cats-grid">
+        <div class="cat-card" onclick="filterCategory('hombre','')">
+          <div class="cat-icon">👔</div>
+          <h3>Hombre</h3>
+          <p>Estilo & Elegancia</p>
+          <span class="cat-link">Ver colección →</span>
+        </div>
+        <div class="cat-card featured" onclick="filterCategory('mujer','')">
+          <div class="cat-icon">👗</div>
+          <h3>Mujer</h3>
+          <p>Tendencias actuales</p>
+          <span class="cat-link">Ver colección →</span>
+        </div>
+        <div class="cat-card" onclick="filterCategory('ninos','')">
+          <div class="cat-icon">🎒</div>
+          <h3>Niños & Niñas</h3>
+          <p>Diversión y comodidad</p>
+          <span class="cat-link">Ver colección →</span>
+        </div>
+        <div class="cat-card" onclick="showSection('offers')">
+          <div class="cat-icon">🏷️</div>
+          <h3>Ofertas</h3>
+          <p>Hasta 60% de descuento</p>
+          <span class="cat-link">Ver ofertas →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTOS DESTACADOS -->
+  <div class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <h2>Productos <em>Destacados</em></h2>
+        <a href="#" onclick="showSection('catalog'); filterAll()">Ver todos →</a>
+      </div>
+      <div class="products-grid" id="featuredGrid"></div>
+    </div>
+  </div>
+
+  <!-- BANNER PROMO -->
+  <div class="promo-banner">
+    <div class="container">
+      <div class="promo-content">
+        <h2>Colección de Verano</h2>
+        <p>Hasta <strong>60% OFF</strong> en artículos seleccionados</p>
+        <button class="btn-primary" onclick="showSection('offers')">Ver Ofertas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVAS LLEGADAS -->
+  <div class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nuevas <em>Llegadas</em></h2>
+        <a href="#" onclick="showSection('catalog'); filterAll()">Ver todos →</a>
+      </div>
+      <div class="products-grid" id="newArrivalsGrid"></div>
+    </div>
+  </div>
+
+  <!-- BENEFICIOS -->
+  <div class="benefits">
+    <div class="container">
+      <div class="benefits-grid">
+        <div class="benefit-item">
+          <div class="benefit-icon">🚚</div>
+          <h4>Envío Gratis</h4>
+          <p>En pedidos mayores a $50</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🔄</div>
+          <h4>30 Días de Devolución</h4>
+          <p>Sin preguntas</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🔒</div>
+          <h4>Pago Seguro</h4>
+          <p>Encriptación SSL</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">💬</div>
+          <h4>Soporte 24/7</h4>
+          <p>Siempre disponibles</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- SECCIÓN CATÁLOGO -->
+<section id="catalogSection" class="hidden">
+  <div class="catalog-page">
+    <div class="container">
+      <div class="catalog-header">
+        <h1 id="catalogTitle">Catálogo Completo</h1>
+        <p id="catalogSubtitle">Todos nuestros productos</p>
+      </div>
+      <div class="catalog-layout">
+
+        <!-- FILTROS SIDEBAR -->
+        <aside class="filters-sidebar">
+          <div class="filter-group">
+            <h4>Género</h4>
+            <label><input type="radio" name="fGen" value="" onchange="applyFilters()" checked> Todos</label>
+            <label><input type="radio" name="fGen" value="hombre" onchange="applyFilters()"> Hombre</label>
+            <label><input type="radio" name="fGen" value="mujer" onchange="applyFilters()"> Mujer</label>
+            <label><input type="radio" name="fGen" value="ninos" onchange="applyFilters()"> Niños</label>
+          </div>
+          <div class="filter-group">
+            <h4>Categoría</h4>
+            <label><input type="radio" name="fCat" value="" onchange="applyFilters()" checked> Todas</label>
+            <label><input type="radio" name="fCat" value="camisas" onchange="applyFilters()"> Camisas / Blusas</label>
+            <label><input type="radio" name="fCat" value="pantalones" onchange="applyFilters()"> Pantalones / Faldas</label>
+            <label><input type="radio" name="fCat" value="vestidos" onchange="applyFilters()"> Vestidos</label>
+            <label><input type="radio" name="fCat" value="zapatos" onchange="applyFilters()"> Zapatos</label>
+            <label><input type="radio" name="fCat" value="accesorios" onchange="applyFilters()"> Accesorios</label>
+            <label><input type="radio" name="fCat" value="ropa" onchange="applyFilters()"> Ropa Niños</label>
+            <label><input type="radio" name="fCat" value="juguetes" onchange="applyFilters()"> Juguetes</label>
+          </div>
+          <div class="filter-group">
+            <h4>Precio Máximo: <span id="priceLabel">$300</span></h4>
+            <input type="range" min="10" max="300" value="300" id="priceRange"
+              oninput="updatePrice(this.value)" onchange="applyFilters()">
+          </div>
+          <div class="filter-group">
+            <h4>Ordenar por</h4>
+            <select id="sortSelect" onchange="applyFilters()">
+              <option value="default">Por defecto</option>
+              <option value="price-asc">Precio: Menor a Mayor</option>
+              <option value="price-desc">Precio: Mayor a Menor</option>
+              <option value="name">Nombre A-Z</option>
+              <option value="rating">Mejor Calificados</option>
+            </select>
+          </div>
+          <button class="btn-secondary full" onclick="resetFilters()">Limpiar Filtros</button>
+        </aside>
+
+        <!-- GRID PRODUCTOS -->
+        <div class="catalog-content">
+          <div class="catalog-toolbar">
+            <span id="productCount">0 productos</span>
+            <div class="view-toggle">
+              <button onclick="setView('grid')" id="gridViewBtn" class="active">⊞</button>
+              <button onclick="setView('list')" id="listViewBtn">☰</button>
+            </div>
+          </div>
+          <div class="products-grid" id="catalogGrid"></div>
+          <div id="noResults" class="no-results hidden">
+            <p>😕 No encontramos productos con estos filtros</p>
+            <button onclick="resetFilters()">Limpiar filtros</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN OFERTAS -->
+<section id="offersSection" class="hidden">
+  <div class="offers-page">
+    <div class="container">
+      <div class="offers-hero">
+        <h1>🏷️ Ofertas Especiales</h1>
+        <p>Los mejores precios de la temporada — ¡Solo por tiempo limitado!</p>
+      </div>
+      <div class="products-grid" id="offersGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#">
+          <span class="logo-l">LUXE</span><span class="logo-r">STORE</span>
+        </a>
+        <p>Moda de calidad para toda la familia. Encuentra tu estilo con nosotros.</p>
+        <div class="social-links">
+          <a href="#">📘</a>
+          <a href="#">📸</a>
+          <a href="#">🐦</a>
+          <a href="#">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Comprar</h5>
+        <a href="#" onclick="filterCategory('hombre','')">Hombre</a>
+        <a href="#" onclick="filterCategory('mujer','')">Mujer</a>
+        <a href="#" onclick="filterCategory('ninos','')">Niños</a>
+        <a href="#" onclick="showSection('offers')">Ofertas</a>
+      </div>
+      <div class="footer-col">
+        <h5>Ayuda</h5>
+        <a href="#">Preguntas Frecuentes</a>
+        <a href="#">Devoluciones</a>
+        <a href="#">Guía de Tallas</a>
+        <a href="#">Rastrear Pedido</a>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <p>📞 +505 2222-3333</p>
+        <p>✉️ hola@luxestore.com</p>
+        <p>📍 Masaya, Nicaragua</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 LUXE STORE. Todos los derechos reservados.</p>
+      <div class="payment-icons">💳 VISA &nbsp; 💳 MC &nbsp; 💳 PayPal</div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
